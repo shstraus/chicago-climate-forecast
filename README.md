@@ -26,7 +26,30 @@ Baseline economic projection → climate projection → damage functions → adj
 
 ## Data Sources
 | Dataset | Provider | Geography | Years | Script |
-(table linking each source to the script that downloads it)
+|---|---|---|---|---|
+| ACS 5-year estimates (population, income, labor force, housing) | U.S. Census Bureau | Cook County, City of Chicago, Chicago–Naperville–Elgin MSA | 2012–2023 (configurable; see [config/data_sources.yml](config/data_sources.yml)) | [download_census.py](src/data/download_census.py) |
+| NEX-GDDP-CMIP6 daily climate projections (temperature, precip; SSP2-4.5, SSP5-8.5) | NASA, via AWS Open Data | Chicago bounding box (see [config/geography.yml](config/geography.yml)) | Projections to 2099 | [download_nex_gddp.py](src/data/download_nex_gddp.py) — **skeleton, not yet functional**; bucket paths need confirming via `--list` |
+| NOAA local climate observations (daily/hourly temperature, heat index inputs) | NOAA NCEI | Cook County weather stations | 2023–2025 | *(manually downloaded; no script yet)* — [NOAA_CookCountyClimate_2023_2025.csv](data/NOAA_CookCountyClimate_2023_2025.csv) |
+| ESA CCI Land Surface Temperature (LST), monthly, 0.01°, day/night | ESA Climate Change Initiative | Chicago-area subset (~41–42°N, -88 to -87.4°W) | 1995–2025 | *(manually downloaded; no script yet)* — [data/lst_data/](data/lst_data/) |
+| Heat & Health-type hazard/vulnerability index (population, chronic disease prevalence, impervious surface, tree canopy, heat exposure) | *(source TBD — appears to be a CDC/ATSDR-style Heat & Health Index; confirm exact provider)* | National, ZCTA-level (not pre-filtered to Cook County) | 2024 | *(manually downloaded; no script yet)* — [HHI Data 2024 United States.csv](data/HHI%20Data%202024%20United%20States.csv) |
+
+### Planned additions (not yet integrated)
+
+The sources above cover demographics, basic local climate observations, and heat vulnerability. The gaps below still need to be filled to support the mortality, labor, economic-baseline, and adaptation-cost pieces of the method summary. These are recommendations, not commitments — confirm fit and access before building a download script for any of them.
+
+| Dataset | Provider | Why it's needed |
+|---|---|---|
+| Multiple Cause of Death / CDC WONDER mortality microdata (county, cause, age group, daily/monthly) | CDC NCHS | Needed to estimate a Cook-County-specific temperature–mortality dose-response function, following the annual-mortality approach in Deschênes & Greenstone (2011); the NOAA 2023–2025 window alone is too short to estimate this. |
+| Cook County Medical Examiner heat-related death records | Cook County Government (public data portal) | Local ground-truth for heat-attributable deaths, to validate/calibrate the dose-response estimate above. |
+| BEA Local Area GDP and Personal Income | U.S. Bureau of Economic Analysis | Needed for the "conventional growth baseline" the climate damages are measured against (Research Question 1). |
+| QCEW employment and wages by industry | U.S. Bureau of Labor Statistics | Identifies Cook County workers in outdoor/heat-exposed industries (construction, utilities, agriculture) for the labor-productivity channel, following Hsiang et al. (2017). |
+| EIA residential/commercial energy consumption and prices, Illinois | U.S. Energy Information Administration | State Energy Data System used in Deschênes & Greenstone (2011) for the energy-demand response function; needed to estimate increased cooling costs under warming. |
+| CMIP6 historical + projected daily temperature/precipitation (alternative/backup to NEX-GDDP-CMIP6) | NASA / NOAA NClimGrid-Daily | Backup historical daily climate source if the NEX-GDDP pull (still a skeleton) stalls, and for validating downscaled projections against observed data. |
+| EPA Value of a Statistical Life / value of a statistical life-year guidance | U.S. EPA, National Center for Environmental Economics | Provides the monetization parameters for the mortality channel (VSL / VSLY), as used in both attached papers. |
+| CDC/ATSDR Social Vulnerability Index (SVI) | CDC/ATSDR | Identifies which Cook County tracts are most vulnerable to heat and least able to adapt — informs both damage distribution and adaptation targeting. |
+| NOAA Storm Events Database (heat wave events) | NOAA NCEI | Historical record of Cook County/Chicago heat wave events (e.g., 1995, 1999, 2012) for context and validation against the mortality dose-response estimate. |
+| Local adaptation program data (cooling centers, tree canopy / CAPA Heat Watch, building codes, Chicago heat emergency plans) | City of Chicago / Cook County agencies | Needed for Part 2 (adaptation assessment) — catalog of existing and candidate adaptations and their costs. |
+| FEMA National Risk Index | FEMA | Cross-check / supplementary hazard and social-vulnerability scoring at the county level. |
 
 ## Repository Structure
 ```text
