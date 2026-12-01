@@ -156,7 +156,24 @@ TBD - Ordered commands (e.g., `make data`, `make climate`, `make forecast`)
 TBD - SSPs used, models used, discount rate, base period, key limitations
 
 ## Limitations & Use of AI
-Be upfront: downscaling uncertainty, damage-function transferability,
-no adaptation modeling, etc.
+
+- **Downscaling and climate-model uncertainty.** NEX-GDDP-CMIP6 projections are bias-corrected and statistically downscaled from global models; each model/scenario is a single run, not an ensemble, so our estimates do not fully capture inter-model or internal-variability uncertainty. Following [Hsiang et al. (2017)](https://www.science.org/doi/10.1126/science.aal4369), we should report damages as distributions across climate realizations and scenarios (e.g., SSP2-4.5 vs. SSP5-8.5) rather than single point estimates.
+- **Damage-function transferability.** The mortality and labor/energy dose-response functions we plan to use ([Deschênes & Greenstone 2011](https://www.aeaweb.org/articles?id=10.1257/app.3.4.152); Hsiang et al. 2017) are estimated on national (or other-geography) samples. Applying them to Cook County assumes the county's temperature-response relationship resembles the national average; local factors — Chicago's housing stock, AC penetration, demographic composition, and the urban heat island effect — may make Cook County's true sensitivity higher or lower than the national estimate. We treat this as an open calibration question, not a solved one.
+- **Adaptation is likely overstated as a cost.** Both source papers note that dose-response functions estimated from *year-to-year* weather variation will tend to overstate the damage from *permanent* climate change, because they don't capture adaptations only worth making in response to a lasting shift (e.g., building retrofits, migration, institutional changes). Our baseline damage estimates (Part 1) inherit this limitation; Part 2 (adaptation assessment) is a separate, deliberate attempt to quantify how much adaptation could close that gap — not a model of adaptation that's already baked into Part 1.
+- **No adaptation is modeled in the baseline forecast.** Until Part 2 is complete, the adjusted 2060 forecast should be read as "no further adaptation beyond what's already reflected in historical data," not as a prediction of actual outcomes.
+- **Data gaps.** Several needed data sources are not yet integrated (see [Planned additions](#planned-additions-not-yet-integrated)), and some current sources were manually downloaded without a reproducible script (NOAA climate CSV, ESA CCI LST NetCDFs, HHI index). Findings should be treated as provisional until these are resolved.
+- **Monetization choices matter.** Value of a Statistical Life (VSL) and life-year valuations are contested and sensitive to the age/income profile of those affected; results should always be reported alongside the valuation assumptions used, not as a single "true" dollar figure.
+- **Use of AI.** Portions of this repository — including code scaffolding, documentation (such as this README), and exploratory data analysis — were drafted with the assistance of Claude Code (Anthropic). AI-assisted output has been reviewed by the project author, but all econometric specifications, results, and conclusions should be independently verified before being cited or relied upon. AI tools were not used to generate or alter underlying data.
 
 ## Citation / License / Contact
+
+**Citation.** A `CITATION.cff` is planned but not yet added. Until then, cite this repository as:
+
+> Straus, S. (2026). *chicago-climate-forecast* [Software/dataset]. GitHub. https://github.com/shstraus/chicago-climate-forecast
+
+**License.**
+- **Code** (scripts, notebooks' code cells, configuration): [MIT License](LICENSE).
+- **Data and written outputs** (processed datasets, figures, tables, report text produced by this project — not the third-party raw data it ingests): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Give attribution to this repository when reusing.
+- Third-party data retained in `data/` (Census, NOAA, ESA CCI, etc.) remain under their original providers' terms — see [Data Sources](#data-sources) for each provider.
+
+**Contact.** Sam Straus — [github.com/shstraus](https://github.com/shstraus). Open an issue on this repository for questions or to report a problem.
