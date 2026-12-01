@@ -98,11 +98,49 @@ chicago-climate-forecast/
 ```
 
 ## Setup
-- Environment creation (conda/pip) commands
-- API keys needed (Census, BEA, FRED...) and where to put them (.env)
+
+1. **Create the environment** (conda recommended; the geo/NetCDF stack is much easier via conda-forge than pip):
+   ```bash
+   make env                      # conda env create -f environment.yml
+   conda activate chicago-climate
+   ```
+   After pulling changes that edit `environment.yml`, update in place instead of recreating:
+   ```bash
+   make update-env
+   ```
+
+   **pip fallback (no conda available):** there's no `requirements.txt` yet; install the same packages listed in [environment.yml](config/environment.yml) via pip into a virtual environment:
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate          # Windows: .venv\Scripts\activate
+   pip install numpy pandas pyarrow scipy xarray dask netcdf4 h5netcdf zarr fsspec \
+       s3fs gcsfs intake-esm cftime geopandas rioxarray regionmask cartopy \
+       statsmodels linearmodels scikit-learn matplotlib seaborn requests pyyaml \
+       python-dotenv pytest ruff pre-commit jupyterlab ipykernel nbstripout
+   ```
+   `cartopy`, `geopandas`, and `rioxarray` depend on GDAL/GEOS/PROJ, which pip does not bundle — on Windows especially, this install can fail without those system libraries already present. If it does, use conda (above) or WSL instead of debugging GDAL by hand.
+
+2. **Set up API keys.** Copy [.env.example](.env.example) to `.env` (gitignored — never commit real keys) and fill in the ones you have:
+   ```bash
+   cp .env.example .env
+   ```
+   | Variable | Needed for | Get a key |
+   |---|---|---|
+   | `CENSUS_API_KEY` | `download_census.py` | [api.census.gov/data/key_signup.html](https://api.census.gov/data/key_signup.html) (free; the script also works keyless at a low rate limit) |
+   | `BEA_API_KEY` *(planned)* | Local GDP/personal income download, once written | [apps.bea.gov/API/signup](https://apps.bea.gov/API/signup/) |
+   | `BLS_API_KEY` *(planned)* | QCEW download, once written | [data.bls.gov/registrationEngine](https://data.bls.gov/registrationEngine/) |
+   | `FRED_API_KEY` *(planned)* | Any FRED-sourced macro series | [fred.stlouisfed.org/docs/api/api_key.html](https://fred.stlouisfed.org/docs/api/api_key.html) |
+
+   NASA NEX-GDDP-CMIP6 (via AWS Open Data) and NOAA NCEI data are anonymous/public and need no key.
+
+3. **Verify the environment** by running the test suite and the one working download script:
+   ```bash
+   make test
+   make data-census   # downloads ACS data to data/raw/census/
+   ```
 
 ## Reproducing the Analysis
-Ordered commands (e.g., `make data`, `make climate`, `make forecast`)
+TBD - Ordered commands (e.g., `make data`, `make climate`, `make forecast`)
 
 ## Scenarios and Assumptions
 SSPs used, models used, discount rate, base period, key limitations
