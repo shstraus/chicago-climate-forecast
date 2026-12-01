@@ -51,9 +51,9 @@ dependencies:
   - nbstripout      # strip notebook outputs before commit
 
   # --- pip-only packages go here (try conda-forge first) ---
-  # - pip
-  # - pip:
-  #     - some-package
+  - pip
+  - pip:
+      - cdsapi>=0.7.7   # Copernicus Climate Data Store API client
 
 # Versions are intentionally unpinned for the first draft. Once the pipeline
 # works, record exact versions for reproducibility:

@@ -116,7 +116,7 @@ chicago-climate-forecast/
    pip install numpy pandas pyarrow scipy xarray dask netcdf4 h5netcdf zarr fsspec \
        s3fs gcsfs intake-esm cftime geopandas rioxarray regionmask cartopy \
        statsmodels linearmodels scikit-learn matplotlib seaborn requests pyyaml \
-       python-dotenv pytest ruff pre-commit jupyterlab ipykernel nbstripout
+       python-dotenv pytest ruff pre-commit jupyterlab ipykernel nbstripout "cdsapi>=0.7.7"
    ```
    `cartopy`, `geopandas`, and `rioxarray` depend on GDAL/GEOS/PROJ, which pip does not bundle — on Windows especially, this install can fail without those system libraries already present. If it does, use conda (above) or WSL instead of debugging GDAL by hand.
 
@@ -133,6 +133,16 @@ chicago-climate-forecast/
 
    NASA NEX-GDDP-CMIP6 (via AWS Open Data) and NOAA NCEI data are anonymous/public and need no key.
 
+   **Copernicus Climate Data Store (CDS)** — needed if we pull ERA5 reanalysis or other CDS-hosted climate data; uses a different mechanism than the rest of our keys, so it does *not* go in `.env`:
+   1. Register/log in at [cds.climate.copernicus.eu](https://cds.climate.copernicus.eu/how-to-api) and accept each dataset's Terms of Use on its own download page before requesting it.
+   2. Copy the personal access token shown there into a `.cdsapirc` file in your home directory (`%USERPROFILE%\.cdsapirc` on Windows, `$HOME/.cdsapirc` on macOS/Linux — see the [Windows setup guide](https://confluence.ecmwf.int/spaces/CKB/pages/121847376/How+to+install+and+use+CDS+API+on+Windows) for Windows-specific steps):
+      ```
+      url: https://cds.climate.copernicus.eu/api
+      key: <PERSONAL-ACCESS-TOKEN>
+      ```
+   3. Install the client: `pip install "cdsapi>=0.7.7"` (listed in the pip section of [environment.yml](config/environment.yml)).
+   4. `.cdsapirc` is a dotfile outside the repo, so it's never gitignored or committed by mistake — but treat it like a secret all the same.
+
 3. **Verify the environment** by running the test suite and the one working download script:
    ```bash
    make test
@@ -143,9 +153,9 @@ chicago-climate-forecast/
 TBD - Ordered commands (e.g., `make data`, `make climate`, `make forecast`)
 
 ## Scenarios and Assumptions
-SSPs used, models used, discount rate, base period, key limitations
+TBD - SSPs used, models used, discount rate, base period, key limitations
 
-## Limitations
+## Limitations & Use of AI
 Be upfront: downscaling uncertainty, damage-function transferability,
 no adaptation modeling, etc.
 
