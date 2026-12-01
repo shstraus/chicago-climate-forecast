@@ -16,41 +16,50 @@ Baseline projection → climate projection → damage functions → adjusted for
 (table linking each source to the script that downloads it)
 
 ## Repository Structure
+```text
 chicago-climate-forecast/
 ├── README.md
-├── LICENSE
-├── CITATION.cff
-├── pyproject.toml            # or environment.yml (conda is easier for xarray/netCDF/geo stack)
 ├── .gitignore
-├── .env.example              # API key names only, never real keys
-├── Makefile                  # or Snakemake; one command runs the pipeline
+├── .env.example                 # API key names only, never real keys
+├── Makefile                     # pipeline entry point
 │
 ├── config/
-│   ├── geography.yml         # FIPS codes, bounding box, station IDs
-│   ├── scenarios.yml         # SSPs, models, time horizons
-│   └── data_sources.yml      # URLs, versions, access dates
+│   ├── data_sources.yml         # URLs, versions, access dates
+│   ├── environment.yml          # conda environment
+│   └── geography.yml            # FIPS codes, bounding box, station IDs
 │
-├── data/                     # mostly gitignored, see section 4
-│   ├── raw/                  # untouched downloads (never edited by hand)
-│   ├── interim/              # cleaned, intermediate
-│   ├── processed/            # analysis-ready (small ones may be committed)
-│   └── README.md             # data dictionary and provenance
+├── data/
+│   ├── HHI Data 2024 United States.csv
+│   ├── NOAA_CookCountyClimate_2023_2025.csv
+│   └── lst_data/                # land surface temp NetCDF (gitignored, ~170 MB)
+│       ├── day/
+│       └── night/
 │
-├── src/chicago_forecast/
-│   ├── data/                 # download_census.py, download_bea.py, download_cmip6.py
-│   ├── climate/              # downscaling, bias correction, degree-day / bin construction
-│   ├── baseline/             # conventional growth projection
-│   ├── damages/              # damage functions, one module per sector
-│   ├── forecast/             # combine baseline + damages, scenarios, uncertainty
+├── src/
+│   ├── data/
+│   │   ├── download_census.py
+│   │   ├── download_nex_gddp.py
+│   │   ├── test_download_census.py
+│   │   └── LST-UHI_eda.ipynb    # LST / urban heat island exploration
 │   └── utils/
+│       └── provenance.py        # logs source, date, checksum of downloads
 │
-├── notebooks/                # exploration only; numbered (01_explore_acs.ipynb)
-├── tests/                    # unit tests for unit conversions, merges, etc.
-├── docs/                     # methodology notes, literature log, decision log
-├── results/
-│   ├── figures/
-│   └── tables/
-└── references/               # .bib file (PDFs usually stay out of git)
+│   Planned (not yet created):
+├── LICENSE
+├── CITATION.cff
+├── config/scenarios.yml         # SSPs, models, time horizons
+├── data/raw/, interim/, processed/
+├── data/provenance/             # committed download log
+├── src/climate/                 # downscaling, bias correction, degree-days
+├── src/baseline/                # conventional growth projection
+├── src/damages/                 # damage functions, one module per sector
+├── src/forecast/                # combine baseline + damages, uncertainty
+├── notebooks/                   # numbered exploration notebooks
+├── tests/                       # unit tests
+├── docs/                        # methodology and decision log
+├── results/figures/, tables/
+└── references/                  # .bib file
+```
 
 ## Setup
 - Environment creation (conda/pip) commands
