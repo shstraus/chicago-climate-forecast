@@ -1,9 +1,46 @@
 # Chicago Climate Forecast
-## Final Project Files
-1. LST-UHI_eda.ipynb
-2. cook_county_heat_income_eda.ipynb
+
+## Final Project: Start Here
+
+This repo's graded deliverable is a focused, two-notebook analysis of the Chicago/Cook County
+urban heat island (UHI) effect and its relationship to median household income, built for a
+Data Analysis course final project. **Everything from "Overview" through "Limitations & Use
+of AI" below describes a larger, longer-term forecasting project this final project is a
+first step toward.** Most of that larger project (damage functions, adaptation ranking, a
+2060 economic forecast) is not yet built — read it as future work, not as graded content.
+
+**Files to grade:**
+- [`src/chicago_forecast/data/cook_county_heat_income_eda.ipynb`](src/chicago_forecast/data/cook_county_heat_income_eda.ipynb) —
+  the polished final notebook: introduction (target audience: Cook County officials and
+  equity policymakers), a data-quality check, EDA (tract-level heat vs. income, geographic
+  heatmaps, equity-flagged tracts), a summary of the SQL findings, a BLS employment/wages
+  angle, two predictive models (linear + logistic) with full metrics, and a conclusion.
+- [`src/chicago_forecast/data/LST-UHI_eda.ipynb`](src/chicago_forecast/data/LST-UHI_eda.ipynb) —
+  the data pipeline and general UHI exploration notebook the final notebook builds on:
+  downloading and combining the raw satellite LST data, data-quality checks (missing months,
+  missing pixel-months, clear-sky coverage, implausible readings), land-cover classification,
+  and the urban-vs-cropland day/night comparison. Functions as this project's appendix.
+- [`sql/chicago_climate_queries.sql`](sql/chicago_climate_queries.sql) — the 13 required SQL
+  queries (3+ joins, 2+ window functions, 2+ group-bys, 2+ subqueries), run separately from
+  both notebooks per the rubric, each commented with what it does, how, why, and its actual
+  output.
+
+**How to run it:** `data/processed/chicago_climate.db` and
+`data/processed/cook_county_tracts.geojson` are committed to this repo (both well under
+GitHub's 100MB file limit), so both notebooks run out of the box from a fresh clone — no
+API keys or re-downloading required just to open and execute them. If you want to
+regenerate everything from scratch instead (e.g. to pull a newer year of data), see
+[Setup](#setup) below for the API keys that requires, then run:
+```bash
+make env && conda activate chicago-climate   # or the pip fallback in Setup
+make data && make build-db
+```
 
 ## Overview
+
+**Note:** this section and everything through [Limitations & Use of AI](#limitations--use-of-ai)
+below describes the larger multi-part forecasting project referenced above, not the final
+project itself — see [Final Project: Start Here](#final-project-start-here).
 This project assesses the economic and human cost of climate change to Cook County, IL. Using historical and projected climate data, global warming scenarios, and local economic data, we quantify how climate change is likely to reduce economic growth, quality of life, and labor productivity for Cook County residents relative to a conventional (no-additional-warming) growth baseline. The project has three parts:
 
 1. **Damage estimation.** Combine climate projections with empirically estimated dose-response functions (heat-related mortality, labor productivity loss, energy demand) to build a Cook County-specific damage function, and use it to adjust a conventional economic growth forecast through 2060.
@@ -31,11 +68,14 @@ Baseline economic projection → climate projection → damage functions → adj
 ## Data Sources
 | Dataset | Provider | Geography | Years | Script |
 |---|---|---|---|---|
-| ACS 5-year estimates (population, income, labor force, housing) | U.S. Census Bureau | Cook County, City of Chicago, Chicago–Naperville–Elgin MSA | 2012–2023 (configurable; see [config/data_sources.yml](config/data_sources.yml)) | [download_census.py](src/data/download_census.py) |
-| NEX-GDDP-CMIP6 daily climate projections (temperature, precip; SSP2-4.5, SSP5-8.5) | NASA, via AWS Open Data | Chicago bounding box (see [config/geography.yml](config/geography.yml)) | Projections to 2099 | [download_nex_gddp.py](src/data/download_nex_gddp.py) — **skeleton, not yet functional**; bucket paths need confirming via `--list` |
-| NOAA local climate observations (daily/hourly temperature, heat index inputs) | NOAA NCEI | Cook County weather stations | 2023–2025 | *(manually downloaded; no script yet)* — [NOAA_CookCountyClimate_2023_2025.csv](data/NOAA_CookCountyClimate_2023_2025.csv) |
-| ESA CCI Land Surface Temperature (LST), monthly, 0.01°, day/night | ESA Climate Change Initiative | Chicago-area subset (~41–42°N, -88 to -87.4°W) | 1995–2025 | *(manually downloaded; no script yet)* — [data/lst_data/](data/lst_data/) |
-| Heat & Health-type hazard/vulnerability index (population, chronic disease prevalence, impervious surface, tree canopy, heat exposure) | *(source TBD — appears to be a CDC/ATSDR-style Heat & Health Index; confirm exact provider)* | National, ZCTA-level (not pre-filtered to Cook County) | 2024 | *(manually downloaded; no script yet)* — [HHI Data 2024 United States.csv](data/HHI%20Data%202024%20United%20States.csv) |
+| ACS 5-year estimates (population, income, labor force, housing) | U.S. Census Bureau | Cook County, City of Chicago, Chicago–Naperville–Elgin MSA | 2012–2023 (configurable; see [config/data_sources.yml](config/data_sources.yml)) | [download_census.py](src/chicago_forecast/data/download_census.py) |
+| ACS 5-year tract-level estimates + TIGER/Line tract boundaries (income, poverty, age 65+) | U.S. Census Bureau | Cook County census tracts (1,332 tracts) | 2022 | [download_tract_census.py](src/chicago_forecast/data/download_tract_census.py) |
+| QCEW annual employment and wages by industry (construction, trade/transport/utilities, leisure & hospitality, private-sector total) | U.S. Bureau of Labor Statistics | Cook County | 2014–2024 | [download_bls_qcew.py](src/chicago_forecast/data/download_bls_qcew.py) — public CSV data slices, no API key needed |
+| NEX-GDDP-CMIP6 daily climate projections (temperature, precip; SSP2-4.5, SSP5-8.5) | NASA, via AWS Open Data | Chicago bounding box (see [config/geography.yml](config/geography.yml)) | Projections to 2099 | [download_nex_gddp.py](src/chicago_forecast/data/download_nex_gddp.py) — **skeleton, not yet functional**; bucket paths need confirming via `--list` |
+| NOAA GHCND daily air temperature (O'Hare), used as the LST ground-truth check | NOAA Climate Data Online (CDO) API | Chicago O'Hare Intl Airport (station USW00094846) | 1995–2025 | [download_noaa.py](src/chicago_forecast/data/download_noaa.py) — **requires `NOAA_API_KEY`**, unlike most other sources here |
+| ESA CCI Land Surface Temperature (LST), monthly, 0.01°, day/night | ESA Climate Change Initiative, via Copernicus Climate Data Store | Chicago-area subset (~41–42°N, -88 to -87.4°W) | 1995–2025 | Downloaded in [LST-UHI_eda.ipynb](src/chicago_forecast/data/LST-UHI_eda.ipynb) via the `cdsapi` client (see [Setup](#setup) for `.cdsapirc`) |
+| NOAA local climate observations (daily/hourly temperature, heat index inputs) — *broader-project source, not used by the final project* | NOAA NCEI | Cook County weather stations | 2023–2025 | *(manually downloaded; no script yet)* — [NOAA_CookCountyClimate_2023_2025.csv](data/NOAA_CookCountyClimate_2023_2025.csv) |
+| Heat & Health-type hazard/vulnerability index — *broader-project source, not used by the final project* (population, chronic disease prevalence, impervious surface, tree canopy, heat exposure) | *(source TBD — appears to be a CDC/ATSDR-style Heat & Health Index; confirm exact provider)* | National, ZCTA-level (not pre-filtered to Cook County) | 2024 | *(manually downloaded; no script yet)* — [HHI Data 2024 United States.csv](data/HHI%20Data%202024%20United%20States.csv) |
 
 ### Planned additions (not yet integrated)
 
@@ -46,7 +86,6 @@ The sources above cover demographics, basic local climate observations, and heat
 | Multiple Cause of Death / CDC WONDER mortality microdata (county, cause, age group, daily/monthly) | CDC NCHS | Needed to estimate a Cook-County-specific temperature–mortality dose-response function, following the annual-mortality approach in Deschênes & Greenstone (2011); the NOAA 2023–2025 window alone is too short to estimate this. |
 | Cook County Medical Examiner heat-related death records | Cook County Government (public data portal) | Local ground-truth for heat-attributable deaths, to validate/calibrate the dose-response estimate above. |
 | BEA Local Area GDP and Personal Income | U.S. Bureau of Economic Analysis | Needed for the "conventional growth baseline" the climate damages are measured against (Research Question 1). |
-| QCEW employment and wages by industry | U.S. Bureau of Labor Statistics | Identifies Cook County workers in outdoor/heat-exposed industries (construction, utilities, agriculture) for the labor-productivity channel, following Hsiang et al. (2017). |
 | EIA residential/commercial energy consumption and prices, Illinois | U.S. Energy Information Administration | State Energy Data System used in Deschênes & Greenstone (2011) for the energy-demand response function; needed to estimate increased cooling costs under warming. |
 | CMIP6 historical + projected daily temperature/precipitation (alternative/backup to NEX-GDDP-CMIP6) | NASA / NOAA NClimGrid-Daily | Backup historical daily climate source if the NEX-GDDP pull (still a skeleton) stalls, and for validating downscaled projections against observed data. |
 | EPA Value of a Statistical Life / value of a statistical life-year guidance | U.S. EPA, National Center for Environmental Economics | Provides the monetization parameters for the mortality channel (VSL / VSLY), as used in both attached papers. |
@@ -69,22 +108,34 @@ chicago-climate-forecast/
 │   └── geography.yml            # FIPS codes, bounding box, station IDs
 │
 ├── data/
-│   ├── HHI Data 2024 United States.csv
-│   ├── NOAA_CookCountyClimate_2023_2025.csv
+│   ├── HHI Data 2024 United States.csv          # broader-project source, not used by the final project
+│   ├── NOAA_CookCountyClimate_2023_2025.csv     # broader-project source, not used by the final project
+│   ├── processed/
+│   │   ├── chicago_climate.db                   # committed; built by build_sqlite.py, read by both notebooks
+│   │   └── cook_county_tracts.geojson            # committed; tract geometry + ACS, from download_tract_census.py
 │   └── lst_data/                # land surface temp NetCDF (gitignored, ~170 MB)
 │       ├── day/
 │       └── night/
 │
-├── src/
-│   ├── data/
-│   │   ├── download_census.py
-│   │   ├── download_nex_gddp.py
-│   │   ├── test_download_census.py
-│   │   └── LST-UHI_eda.ipynb    # LST / urban heat island exploration
-│   └── utils/
-│       └── provenance.py        # logs source, date, checksum of downloads
+├── sql/
+│   └── chicago_climate_queries.sql  # the 13 required SQL queries, graded separately from the notebooks
 │
-│   Planned (not yet created):
+├── src/
+│   └── chicago_forecast/
+│       ├── data/
+│       │   ├── download_census.py
+│       │   ├── download_tract_census.py
+│       │   ├── download_noaa.py
+│       │   ├── download_bls_qcew.py
+│       │   ├── download_nex_gddp.py             # broader-project source, skeleton only
+│       │   ├── build_sqlite.py                   # assembles data/processed/chicago_climate.db
+│       │   ├── test_download_census.py
+│       │   ├── LST-UHI_eda.ipynb                 # data pipeline + general UHI exploration
+│       │   └── cook_county_heat_income_eda.ipynb # final project: the graded deliverable
+│       └── utils/
+│           └── provenance.py        # logs source, date, checksum of downloads
+│
+│   Planned (not yet created, broader project only):
 ├── LICENSE
 ├── CITATION.cff
 ├── config/scenarios.yml         # SSPs, models, time horizons
@@ -130,12 +181,15 @@ chicago-climate-forecast/
    ```
    | Variable | Needed for | Get a key |
    |---|---|---|
-   | `CENSUS_API_KEY` | `download_census.py` | [api.census.gov/data/key_signup.html](https://api.census.gov/data/key_signup.html) (free; the script also works keyless at a low rate limit) |
-   | `BEA_API_KEY` *(planned)* | Local GDP/personal income download, once written | [apps.bea.gov/API/signup](https://apps.bea.gov/API/signup/) |
-   | `BLS_API_KEY` *(planned)* | QCEW download, once written | [data.bls.gov/registrationEngine](https://data.bls.gov/registrationEngine/) |
-   | `FRED_API_KEY` *(planned)* | Any FRED-sourced macro series | [fred.stlouisfed.org/docs/api/api_key.html](https://fred.stlouisfed.org/docs/api/api_key.html) |
+   | `CENSUS_API_KEY` | `download_census.py`, `download_tract_census.py` | [api.census.gov/data/key_signup.html](https://api.census.gov/data/key_signup.html) (free; the scripts also work keyless at a low rate limit) |
+   | `NOAA_API_KEY` | `download_noaa.py` — **required**, unlike most sources in this repo; NOAA's CDO API v2 has no keyless fallback | [ncdc.noaa.gov/cdo-web/token](https://www.ncdc.noaa.gov/cdo-web/token) (free, instant) |
+   | `BLS_API_KEY` *(not needed)* | `download_bls_qcew.py` uses BLS's public CSV data-slice endpoint, which needs no key; this variable is only useful if you later switch to the registered BLS API v2 | [data.bls.gov/registrationEngine](https://data.bls.gov/registrationEngine/) |
+   | `BEA_API_KEY` *(planned, broader project only)* | Local GDP/personal income download, once written | [apps.bea.gov/API/signup](https://apps.bea.gov/API/signup/) |
+   | `FRED_API_KEY` *(planned, broader project only)* | Any FRED-sourced macro series | [fred.stlouisfed.org/docs/api/api_key.html](https://fred.stlouisfed.org/docs/api/api_key.html) |
 
-   NASA NEX-GDDP-CMIP6 (via AWS Open Data) and NOAA NCEI data are anonymous/public and need no key.
+   NASA NEX-GDDP-CMIP6 (via AWS Open Data) is anonymous/public and needs no key. NOAA's CDO
+   API (used for the O'Hare ground-truth temperature check) does require a key, unlike NOAA
+   NCEI's bulk/manual-download data used elsewhere in this repo — don't conflate the two.
 
    **Copernicus Climate Data Store (CDS)** — needed if we pull ERA5 reanalysis or other CDS-hosted climate data; uses a different mechanism than the rest of our keys, so it does *not* go in `.env`:
    1. Register/log in at [cds.climate.copernicus.eu](https://cds.climate.copernicus.eu/how-to-api) and accept each dataset's Terms of Use on its own download page before requesting it.
@@ -154,7 +208,12 @@ chicago-climate-forecast/
    ```
 
 ## Reproducing the Analysis
-TBD - Ordered commands (e.g., `make data`, `make climate`, `make forecast`)
+
+For the final project (the two notebooks and the SQL file), see
+[Final Project: Start Here](#final-project-start-here) above — the committed database means
+no commands are required at all unless you want to regenerate the data from scratch.
+
+For the broader forecasting project: TBD - ordered commands (e.g., `make climate`, `make forecast`).
 
 ## Scenarios and Assumptions
 TBD - SSPs used, models used, discount rate, base period, key limitations

@@ -5,7 +5,10 @@ Outputs
 -------
 data/raw/census/tiger_tracts_<year>.zip            Untouched TIGER/Line shapefile archive
 data/raw/census/acs5_cook_county_tracts_<year>.json Untouched ACS API response
-data/interim/cook_county_tracts.parquet             Tract geometry + ACS, one row per tract
+data/processed/cook_county_tracts.geojson           Tract geometry + ACS, one row per tract
+                                                     (GeoJSON, not parquet, so it isn't
+                                                     gitignored and graders can run the
+                                                     notebooks without regenerating it)
 data/provenance/downloads.jsonl                     One log line per raw file
 
 Usage
@@ -114,9 +117,9 @@ def run(year: int | None = None) -> gpd.GeoDataFrame:
     year = year or cfg["years"][-1]
 
     raw_dir = repo_root() / "data" / "raw" / "census"
-    interim_dir = repo_root() / "data" / "interim"
+    processed_dir = repo_root() / "data" / "processed"
     raw_dir.mkdir(parents=True, exist_ok=True)
-    interim_dir.mkdir(parents=True, exist_ok=True)
+    processed_dir.mkdir(parents=True, exist_ok=True)
 
     tracts = download_tract_geometry(cfg["tiger_year"], raw_dir)
     acs = download_tract_acs(year, raw_dir)
@@ -126,8 +129,9 @@ def run(year: int | None = None) -> gpd.GeoDataFrame:
     if missing:
         log.warning("%d of %d tracts have no matching ACS row", missing, len(merged))
 
-    out_path = interim_dir / "cook_county_tracts.parquet"
-    merged.to_parquet(out_path)
+    out_path = processed_dir / "cook_county_tracts.geojson"
+    out_path.unlink(missing_ok=True)  # always rebuild from scratch, never append
+    merged.to_file(out_path, driver="GeoJSON")
     log.info("Wrote %d tracts to %s", len(merged), out_path)
     return merged
 

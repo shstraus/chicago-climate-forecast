@@ -17,12 +17,12 @@ help:  ## Show this help
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  %-18s %s\n", $$1, $$2}'
 
 # --- Environment -------------------------------------------------------------
-env:  ## Create the conda environment from environment.yml
-	conda env create -f environment.yml
+env:  ## Create the conda environment from config/environment.yml
+	conda env create -f config/environment.yml
 	@echo "Activate with: conda activate $(ENV_NAME)"
 
-update-env:  ## Update the existing conda environment after editing environment.yml
-	conda env update -n $(ENV_NAME) -f environment.yml --prune
+update-env:  ## Update the existing conda environment after editing config/environment.yml
+	conda env update -n $(ENV_NAME) -f config/environment.yml --prune
 
 # --- Data --------------------------------------------------------------------
 data: data-census data-tracts data-noaa data-bls  ## Download all raw data (add more targets here as you build them)

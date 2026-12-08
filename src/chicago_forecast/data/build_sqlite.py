@@ -4,7 +4,7 @@ Inputs (must already exist; run the download scripts / notebook export cell firs
 ------------------------------------------------------------------------------
 data/interim/lst_pixel_month.parquet   One row per pixel x month x observation_time.
                                         Exported from the notebook's `lst_combined_ds`.
-data/interim/cook_county_tracts.parquet Tract geometry + ACS. From download_tract_census.py.
+data/processed/cook_county_tracts.geojson Tract geometry + ACS. From download_tract_census.py.
 data/interim/noaa_monthly.csv          Monthly O'Hare TMAX/TMIN/TAVG. From download_noaa.py.
 data/interim/bls_qcew_annual.csv       Cook County annual employment/wages by industry.
                                         From download_bls_qcew.py.
@@ -22,6 +22,12 @@ data/processed/chicago_climate.db   SQLite database with tables:
 The pixel's lat/lon string and land-cover label are pulled out into the `pixel` dimension
 table so the ~5M-row fact table only carries a small integer FK, not repeated text -- this
 is what keeps the database under GitHub's 100 MB file limit.
+
+Physically implausible LST readings (below -40C or above 45C -- impossible for this region;
+see sql/chicago_climate_queries.sql's data-validity queries, which document 208 such rows
+before this filter existed) are dropped here, before anything is written to the database, so
+every table, SQL query, and model downstream sees only plausible values. Re-running the SQL
+file's own validity queries against the current database will correctly return 0 rows.
 
 Usage
 -----
@@ -70,9 +76,18 @@ def run() -> None:
     processed_dir.mkdir(parents=True, exist_ok=True)
 
     pixel_month = pd.read_parquet(interim_dir / "lst_pixel_month.parquet")
-    tracts = gpd.read_parquet(interim_dir / "cook_county_tracts.parquet")
+    tracts = gpd.read_file(processed_dir / "cook_county_tracts.geojson")
     noaa_monthly = pd.read_csv(interim_dir / "noaa_monthly.csv", parse_dates=["month"])
     bls_qcew_annual = pd.read_csv(interim_dir / "bls_qcew_annual.csv")
+
+    log.info("land_cover_group unique values: %s", sorted(pixel_month["land_cover_group"].dropna().unique()))
+
+    n_before = len(pixel_month)
+    pixel_month = pixel_month[pixel_month["lst_c"].between(-40, 45)]
+    log.info(
+        "Dropped %d of %d pixel-months as physically implausible (lst_c outside -40..45 C)",
+        n_before - len(pixel_month), n_before,
+    )
 
     dim_pixel = build_dim_pixel(pixel_month)
     crosswalk = build_pixel_tract_crosswalk(dim_pixel, tracts)
