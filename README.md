@@ -2,12 +2,7 @@
 
 ## Final Project: Start Here
 
-This repo's graded deliverable is a focused, two-notebook analysis of the Chicago/Cook County
-urban heat island (UHI) effect and its relationship to median household income, built for a
-Data Analysis course final project. **Everything from "Overview" through "Limitations & Use
-of AI" below describes a larger, longer-term forecasting project this final project is a
-first step toward.** Most of that larger project (damage functions, adaptation ranking, a
-2060 economic forecast) is not yet built — read it as future work, not as graded content.
+This repo is part of a larger ongoing project. The final project deliverables consist of the following three files:
 
 **Files to grade:**
 - [`src/chicago_forecast/data/cook_county_heat_income_eda.ipynb`](src/chicago_forecast/data/cook_county_heat_income_eda.ipynb) —
@@ -24,13 +19,16 @@ first step toward.** Most of that larger project (damage functions, adaptation r
   queries (3+ joins, 2+ window functions, 2+ group-bys, 2+ subqueries), run separately from
   both notebooks per the rubric, each commented with what it does, how, why, and its actual
   output.
+  
+This repo's graded deliverable is a two-notebook analysis of the Chicago/Cook County urban heat island (UHI) effect and its relationship to median household income. **Everything from "Overview" through "Limitations & Use of AI" below describes a larger, longer-term forecasting project this final project is a first step toward.** Most of that larger project (damage functions, adaptation ranking, a 2060 economic forecast) is not yet built and not applicable for the BUSN 32120 final project.
 
-**How to run it:** `data/processed/chicago_climate.db` and
+**How to run the analysis:** `data/processed/chicago_climate.db` and
 `data/processed/cook_county_tracts.geojson` are committed to this repo (both well under
 GitHub's 100MB file limit), so both notebooks run out of the box from a fresh clone — no
 API keys or re-downloading required just to open and execute them. If you want to
 regenerate everything from scratch instead (e.g. to pull a newer year of data), see
 [Setup](#setup) below for the API keys that requires, then run:
+
 ```bash
 make env && conda activate chicago-climate   # or the pip fallback in Setup
 make data && make build-db
@@ -41,6 +39,7 @@ make data && make build-db
 **Note:** this section and everything through [Limitations & Use of AI](#limitations--use-of-ai)
 below describes the larger multi-part forecasting project referenced above, not the final
 project itself — see [Final Project: Start Here](#final-project-start-here).
+
 This project assesses the economic and human cost of climate change to Cook County, IL. Using historical and projected climate data, global warming scenarios, and local economic data, we quantify how climate change is likely to reduce economic growth, quality of life, and labor productivity for Cook County residents relative to a conventional (no-additional-warming) growth baseline. The project has three parts:
 
 1. **Damage estimation.** Combine climate projections with empirically estimated dose-response functions (heat-related mortality, labor productivity loss, energy demand) to build a Cook County-specific damage function, and use it to adjust a conventional economic growth forecast through 2060.
