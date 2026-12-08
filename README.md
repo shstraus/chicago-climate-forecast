@@ -1,4 +1,8 @@
 # Chicago Climate Forecast
+## Final Project Files
+1. LST-UHI_eda.ipynb
+2. cook_county_heat_income_eda.ipynb
+
 ## Overview
 This project assesses the economic and human cost of climate change to Cook County, IL. Using historical and projected climate data, global warming scenarios, and local economic data, we quantify how climate change is likely to reduce economic growth, quality of life, and labor productivity for Cook County residents relative to a conventional (no-additional-warming) growth baseline. The project has three parts:
 
