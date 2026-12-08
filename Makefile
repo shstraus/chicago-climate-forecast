@@ -10,7 +10,7 @@ ENV_NAME ?= chicago-climate
 export PYTHONPATH := src
 
 .DEFAULT_GOAL := help
-.PHONY: help env update-env data data-census data-climate-list test lint format clean clean-data
+.PHONY: help env update-env data data-census data-tracts data-noaa data-bls data-climate-list build-db test lint format clean clean-data
 
 help:  ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -25,13 +25,25 @@ update-env:  ## Update the existing conda environment after editing environment.
 	conda env update -n $(ENV_NAME) -f environment.yml --prune
 
 # --- Data --------------------------------------------------------------------
-data: data-census  ## Download all raw data (add more targets here as you build them)
+data: data-census data-tracts data-noaa data-bls  ## Download all raw data (add more targets here as you build them)
 
 data-census:  ## Download Census ACS 5-year estimates (needs CENSUS_API_KEY in .env)
 	$(PYTHON) -m chicago_forecast.data.download_census
 
+data-tracts:  ## Download Cook County tract geometry + tract-level ACS (needs CENSUS_API_KEY)
+	$(PYTHON) -m chicago_forecast.data.download_tract_census
+
+data-noaa:  ## Download O'Hare daily GHCND temperature (needs NOAA_API_KEY in .env)
+	$(PYTHON) -m chicago_forecast.data.download_noaa
+
+data-bls:  ## Download Cook County BLS QCEW annual employment/wages (no API key needed)
+	$(PYTHON) -m chicago_forecast.data.download_bls_qcew
+
 data-climate-list:  ## Explore the NEX-GDDP-CMIP6 bucket layout (no download)
 	$(PYTHON) -m chicago_forecast.data.download_nex_gddp --list
+
+build-db:  ## Assemble data/processed/chicago_climate.db from the interim tables
+	$(PYTHON) -m chicago_forecast.data.build_sqlite
 
 # --- Code quality ------------------------------------------------------------
 test:  ## Run unit tests

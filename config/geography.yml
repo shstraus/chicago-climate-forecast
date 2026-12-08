@@ -15,6 +15,21 @@ geographies:
     description: Chicago-Naperville-Elgin metropolitan statistical area
     for: "metropolitan statistical area/micropolitan statistical area:16980"
     in: null
+  cook_county_tracts:
+    description: Census tracts within Cook County, IL (for spatial join to LST pixels)
+    for: "tract:*"
+    in: "state:17 county:031"
+
+# NOAA GHCND station used as the ground-truth air-temperature check on LST.
+# USW00094846 = Chicago O'Hare Intl Airport.
+noaa_station:
+  id: "GHCND:USW00094846"
+  name: "Chicago O'Hare Intl Airport"
+
+# BLS QCEW area FIPS for Cook County, IL (same 5-digit code as Census state+county FIPS).
+bls_area:
+  fips: "17031"
+  name: "Cook County, IL"
 
 # Bounding box for subsetting gridded climate data (decimal degrees, lon in -180..180).
 # Deliberately a bit larger than the city to capture neighboring grid cells.

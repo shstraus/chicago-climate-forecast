@@ -16,6 +16,56 @@ census_acs5:
     B01002_001E: median_age
     B25064_001E: median_gross_rent
 
+tract_acs5:
+  # Tract-level ACS, used for the spatial join to LST pixels. Same vintage choice as census_acs5.
+  years: [2022]
+  variables:
+    B01003_001E: total_population
+    B19013_001E: median_household_income
+    B17001_002E: population_below_poverty
+    # Age 65+ has no single ACS detailed-table cell; it's the sum of these male+female
+    # 5-year brackets from B01001 (65-66, 67-69, 70-74, 75-79, 80-84, 85+), each sex.
+    B01001_020E: male_65_66
+    B01001_021E: male_67_69
+    B01001_022E: male_70_74
+    B01001_023E: male_75_79
+    B01001_024E: male_80_84
+    B01001_025E: male_85_plus
+    B01001_044E: female_65_66
+    B01001_045E: female_67_69
+    B01001_046E: female_70_74
+    B01001_047E: female_75_79
+    B01001_048E: female_80_84
+    B01001_049E: female_85_plus
+  # TIGER/Line tract geometry, same vintage as the ACS year above.
+  tiger_year: 2022
+  tiger_url: "https://www2.census.gov/geo/tiger/TIGER{year}/TRACT/tl_{year}_17_tract.zip"
+
+noaa_ghcnd:
+  dataset: GHCND
+  datatypes: [TMAX, TMIN, TAVG]
+  start_date: "1995-01-01"
+  end_date: "2025-12-31"
+  units: metric
+
+bls_qcew:
+  # Quarterly Census of Employment and Wages, annual-average CSV data slices (no API key
+  # needed -- data.bls.gov/cew/data/api/{year}/a/area/{area_fips}.csv is public).
+  years: [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
+  # own_code "0" (total covered, all ownerships) only reports industry_code "10" (grand
+  # total) in the CSV slices; supersector-level detail is only published under own_code
+  # "5" (private). We use "5" throughout so the total and the supersectors are comparable
+  # (both private-sector), rather than mixing a total-covered row with private-only detail.
+  own_code: "5"
+  industries:
+    # QCEW supersector codes, chosen for plausible heat-exposure relevance (construction
+    # and leisure/hospitality involve substantial outdoor/physical labor) alongside the
+    # private-sector county-wide total as a baseline for comparison.
+    "10": total_private
+    "1012": construction
+    "1021": trade_transportation_utilities
+    "1026": leisure_hospitality
+
 nex_gddp_cmip6:
   scenarios: [ssp245, ssp585]
   variables: [tas, tasmax, tasmin, pr]
